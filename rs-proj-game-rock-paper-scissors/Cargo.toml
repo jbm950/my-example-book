@@ -1,0 +1,8 @@
+[package]
+name = "rs-proj-game-rock-paper-scissors"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+bevy = "0.20.1"
+tracing = "0.1.45"
