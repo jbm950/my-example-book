@@ -17,7 +17,7 @@ use bevy::{
     ui_widgets::{Activate, observe},
 };
 
-use crate::{state::AppState, ui::button};
+use crate::{state::AppState, ui::menu_button};
 
 pub(super) struct TitlePlugin;
 
@@ -41,8 +41,8 @@ fn setup(mut commands: Commands) {
         },
         children![
             title_text(),
-            (button("Play"), observe(play)),
-            (button("Exit"), observe(exit))
+            (menu_button("Play"), observe(play)),
+            (menu_button("Exit"), observe(exit))
         ],
     ));
 }
