@@ -10,7 +10,7 @@ use bevy::{
     picking::hover::Hovered,
     text::{FontSize, TextColor, TextFont},
     ui::{
-        AlignItems, BackgroundColor, JustifyContent, Node, Pressed, Val,
+        AlignItems, BackgroundColor, FlexDirection, JustifyContent, Node, Pressed, Val,
         widget::{ImageNode, Text},
     },
     ui_widgets::Button,
@@ -18,11 +18,34 @@ use bevy::{
 
 use crate::{assets::GameAssets, game::Choice};
 
+pub fn label(text: &'static str) -> impl Bundle {
+    (
+        Text::new(text),
+        TextFont {
+            font_size: FontSize::Px(24.0),
+            ..Default::default()
+        },
+        TextColor(Color::WHITE),
+    )
+}
+
+pub fn screen_root_node() -> Node {
+    Node {
+        width: Val::Percent(100.0),
+        height: Val::Percent(100.0),
+        flex_direction: FlexDirection::Column,
+        justify_content: JustifyContent::Center,
+        align_items: AlignItems::Center,
+        row_gap: Val::Px(15.0),
+        ..Default::default()
+    }
+}
+
 const NORMAL_BUTTON: Color = Color::srgb(0.15, 0.15, 0.15);
 const HOVERED_BUTTON: Color = Color::srgb(0.30, 0.30, 0.30);
 const PRESSED_BUTTON: Color = Color::srgb(0.20, 0.50, 0.20);
 
-pub fn menu_button(label: &'static str) -> impl Bundle {
+pub fn menu_button(text: &'static str) -> impl Bundle {
     (
         Button,
         Hovered::default(),
@@ -34,14 +57,7 @@ pub fn menu_button(label: &'static str) -> impl Bundle {
             ..Default::default()
         },
         BackgroundColor(NORMAL_BUTTON),
-        children![(
-            Text::new(label),
-            TextFont {
-                font_size: FontSize::Px(24.0),
-                ..Default::default()
-            },
-            TextColor(Color::WHITE),
-        )],
+        children![label(text)],
     )
 }
 

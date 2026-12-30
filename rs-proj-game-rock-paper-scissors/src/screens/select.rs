@@ -1,8 +1,6 @@
 use bevy::{
     app::Plugin,
-    color::Color,
     ecs::{
-        bundle::Bundle,
         children,
         observer::On,
         system::{Commands, Res, ResMut},
@@ -11,8 +9,7 @@ use bevy::{
         state::{NextState, OnEnter},
         state_scoped::DespawnOnExit,
     },
-    text::{FontSize, TextColor, TextFont},
-    ui::{AlignItems, FlexDirection, JustifyContent, Node, Val, widget::Text},
+    ui::{FlexDirection, Node, Val},
     ui_widgets::{Activate, observe},
 };
 
@@ -21,7 +18,7 @@ use crate::{
     game::{Choice, Round},
     screens::CurrentRound,
     state::AppState,
-    ui::choice_button,
+    ui::{choice_button, label, screen_root_node},
 };
 
 pub(super) struct SelectPlugin;
@@ -35,17 +32,9 @@ impl Plugin for SelectPlugin {
 fn setup(mut commands: Commands, assets: Res<GameAssets>) {
     commands.spawn((
         DespawnOnExit(AppState::Select),
-        Node {
-            width: Val::Percent(100.0),
-            height: Val::Percent(100.0),
-            flex_direction: FlexDirection::Column,
-            justify_content: JustifyContent::Center,
-            align_items: AlignItems::Center,
-            row_gap: Val::Px(15.0),
-            ..Default::default()
-        },
+        screen_root_node(),
         children![
-            prompt_text(),
+            label("Make a selection!"),
             (
                 Node {
                     flex_direction: FlexDirection::Row,
@@ -65,28 +54,12 @@ fn setup(mut commands: Commands, assets: Res<GameAssets>) {
     ));
 }
 
-fn prompt_text() -> impl Bundle {
-    (
-        Text::new("Make a selection!"),
-        TextFont {
-            font_size: FontSize::Px(24.0),
-            ..Default::default()
-        },
-        TextColor(Color::WHITE),
-    )
-}
-
 fn select_rock(
     _activate: On<Activate>,
     mut commands: Commands,
     mut next_state: ResMut<NextState<AppState>>,
 ) {
-    commands.insert_resource(CurrentRound(Round {
-        player: Choice::Rock,
-        computer: Choice::random(),
-    }));
-
-    next_state.set(AppState::Results);
+    start_round(Choice::Rock, &mut commands, &mut next_state);
 }
 
 fn select_paper(
@@ -94,12 +67,7 @@ fn select_paper(
     mut commands: Commands,
     mut next_state: ResMut<NextState<AppState>>,
 ) {
-    commands.insert_resource(CurrentRound(Round {
-        player: Choice::Paper,
-        computer: Choice::random(),
-    }));
-
-    next_state.set(AppState::Results);
+    start_round(Choice::Paper, &mut commands, &mut next_state);
 }
 
 fn select_scissors(
@@ -107,8 +75,12 @@ fn select_scissors(
     mut commands: Commands,
     mut next_state: ResMut<NextState<AppState>>,
 ) {
+    start_round(Choice::Scissors, &mut commands, &mut next_state);
+}
+
+fn start_round(player: Choice, commands: &mut Commands, next_state: &mut NextState<AppState>) {
     commands.insert_resource(CurrentRound(Round {
-        player: Choice::Scissors,
+        player,
         computer: Choice::random(),
     }));
 

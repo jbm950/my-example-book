@@ -1,28 +1,21 @@
 use bevy::{
-    app::{AppExit, Plugin},
-    color::Color,
+    app::Plugin,
     ecs::{
         bundle::Bundle,
         children,
-        message::MessageWriter,
-        observer::On,
-        system::{Commands, Res, ResMut},
+        system::{Commands, Res},
     },
-    state::{
-        state::{NextState, OnEnter},
-        state_scoped::DespawnOnExit,
-    },
-    text::{FontSize, TextColor, TextFont},
-    ui::{AlignItems, FlexDirection, JustifyContent, Node, Val, widget::Text},
-    ui_widgets::{Activate, observe},
+    state::{state::OnEnter, state_scoped::DespawnOnExit},
+    ui::{AlignItems, FlexDirection, Node, Val},
+    ui_widgets::observe,
 };
 
 use crate::{
     assets::GameAssets,
     game::{Choice, Outcome},
-    screens::CurrentRound,
+    screens::{CurrentRound, exit, play},
     state::AppState,
-    ui::{choice_image, menu_button},
+    ui::{choice_image, label, menu_button, screen_root_node},
 };
 
 pub(super) struct ResultsPlugin;
@@ -36,15 +29,7 @@ impl Plugin for ResultsPlugin {
 fn setup(mut commands: Commands, current_round: Res<CurrentRound>, assets: Res<GameAssets>) {
     commands.spawn((
         DespawnOnExit(AppState::Results),
-        Node {
-            width: Val::Percent(100.0),
-            height: Val::Percent(100.0),
-            flex_direction: FlexDirection::Column,
-            justify_content: JustifyContent::Center,
-            align_items: AlignItems::Center,
-            row_gap: Val::Px(15.0),
-            ..Default::default()
-        },
+        screen_root_node(),
         children![
             results_display(&current_round, &assets),
             (menu_button("Play again?"), observe(play)),
@@ -85,17 +70,10 @@ fn results_text(outcome: Outcome) -> impl Bundle {
         Outcome::Tie => "It was a Tie!",
     };
 
-    (
-        Text::new(results_text),
-        TextFont {
-            font_size: FontSize::Px(24.0),
-            ..Default::default()
-        },
-        TextColor(Color::WHITE),
-    )
+    label(results_text)
 }
 
-fn choice_display(label: &'static str, choice: Choice, assets: &GameAssets) -> impl Bundle {
+fn choice_display(text: &'static str, choice: Choice, assets: &GameAssets) -> impl Bundle {
     (
         Node {
             flex_direction: FlexDirection::Column,
@@ -103,24 +81,6 @@ fn choice_display(label: &'static str, choice: Choice, assets: &GameAssets) -> i
             row_gap: Val::Px(15.0),
             ..Default::default()
         },
-        children![
-            (
-                Text::new(label),
-                TextFont {
-                    font_size: FontSize::Px(24.0),
-                    ..Default::default()
-                },
-                TextColor(Color::WHITE),
-            ),
-            choice_image(assets, choice)
-        ],
+        children![label(text), choice_image(assets, choice)],
     )
-}
-
-fn play(_activate: On<Activate>, mut next_state: ResMut<NextState<AppState>>) {
-    next_state.set(AppState::Select);
-}
-
-fn exit(_activate: On<Activate>, mut app_exit: MessageWriter<AppExit>) {
-    app_exit.write(AppExit::Success);
 }

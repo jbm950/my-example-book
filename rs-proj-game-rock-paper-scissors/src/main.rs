@@ -6,10 +6,10 @@ use bevy::{
 };
 
 mod assets;
-pub mod game;
+mod game;
 mod screens;
-pub mod state;
-pub mod ui;
+mod state;
+mod ui;
 
 fn main() {
     App::new()

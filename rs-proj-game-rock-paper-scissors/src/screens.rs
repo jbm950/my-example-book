@@ -1,10 +1,17 @@
 use bevy::{
-    app::{Plugin, Startup, Update},
+    app::{AppExit, Plugin, Startup, Update},
     camera::Camera2d,
-    ecs::{resource::Resource, system::Commands},
+    ecs::{
+        message::MessageWriter,
+        observer::On,
+        resource::Resource,
+        system::{Commands, ResMut},
+    },
+    state::state::NextState,
+    ui_widgets::Activate,
 };
 
-use crate::{game::Round, ui::update_button_appearance};
+use crate::{game::Round, state::AppState, ui::update_button_appearance};
 
 mod results;
 mod select;
@@ -30,3 +37,11 @@ fn setup_camera(mut commands: Commands) {
 
 #[derive(Resource)]
 struct CurrentRound(Round);
+
+fn play(_activate: On<Activate>, mut next_state: ResMut<NextState<AppState>>) {
+    next_state.set(AppState::Select);
+}
+
+fn exit(_activate: On<Activate>, mut app_exit: MessageWriter<AppExit>) {
+    app_exit.write(AppExit::Success);
+}
