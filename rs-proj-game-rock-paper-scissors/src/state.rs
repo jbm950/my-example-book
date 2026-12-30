@@ -7,5 +7,4 @@ pub enum AppState {
     Title,
     Select,
     Results,
-    LoadError,
 }

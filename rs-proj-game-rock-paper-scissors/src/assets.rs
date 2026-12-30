@@ -1,7 +1,8 @@
 use bevy::{
-    app::{Plugin, Update},
+    app::{AppExit, Plugin, Update},
     asset::{AssetServer, Assets, Handle, LoadState},
     ecs::{
+        message::MessageWriter,
         resource::Resource,
         schedule::IntoScheduleConfigs,
         system::{Commands, Res, ResMut},
@@ -49,6 +50,7 @@ fn check_assets(
     asset_server: Res<AssetServer>,
     assets: Res<GameAssets>,
     mut next_state: ResMut<NextState<AppState>>,
+    mut app_exit: MessageWriter<AppExit>,
 ) {
     match asset_server.get_load_state(assets.sprites.id()) {
         Some(LoadState::Loaded) => {
@@ -56,7 +58,7 @@ fn check_assets(
         }
         Some(LoadState::Failed(error)) => {
             error!("Failed to load sprites: {error}");
-            next_state.set(AppState::LoadError);
+            app_exit.write(AppExit::error());
         }
         _ => {}
     }
